@@ -1,0 +1,61 @@
+/* Map, detail-page layout, metric rail, ranked bars, ring, trend chart. */
+/* map, thin outline, pale states, floating callouts */
+.mapwrap{position:relative}
+#mapSvg{width:100%;height:auto;display:block}
+.ms{fill:#f4f2ec;stroke:#d3cfc3;stroke-width:1}
+.ms.sel{stroke:#fff;stroke-width:1.2;cursor:pointer;transition:filter .15s}
+.ms.sel:hover{filter:brightness(1.12)}
+.callout{fill:#fff;stroke:var(--line-2);stroke-width:1}
+.co-n{fill:var(--ink);font:600 12px -apple-system,sans-serif;}
+.co-v{fill:var(--ink);font:600 12px -apple-system,sans-serif}
+.co-row{fill:var(--ink-2);font:500 12px -apple-system,sans-serif}
+.co-track{fill:var(--track)} .co-fill{fill:var(--accent)}
+.co-rule{stroke:var(--line);stroke-width:1}
+.leadline{stroke:var(--line-2);stroke-width:1}
+.maplegend{display:flex;align-items:center;gap:12px;font-size:12px;color:var(--ink-3);margin-top:16px;}
+.ramp{height:6px;width:150px;border-radius:3px;background:linear-gradient(90deg,#cdd5e4,#1A315C)}
+
+/* detail layout */
+.detail-top{display:grid;grid-template-columns:320px minmax(0,1fr);gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden}
+.detail-top>.card{border:0;border-radius:0}
+@media(max-width:900px){.detail-top{grid-template-columns:1fr}}
+/* metric rail */
+.rail{display:grid;gap:0}
+.rail .rr{display:grid;grid-template-columns:84px minmax(0,1fr) auto;align-items:center;gap:14px;padding:13px 0;border-bottom:1px solid var(--line)}
+.rail .rr:last-child{border-bottom:0}
+.rail .rln{display:flex;align-items:center;gap:8px;font-size:14px;color:var(--ink);font-weight:400}
+.rail .rln i{width:8px;height:8px;border-radius:2px;flex:none}
+.rail .rbar{height:7px;border-radius:4px;background:var(--track);overflow:hidden}
+.rail .rbar b{display:block;height:100%;border-radius:4px}
+.rail .rv{text-align:right;font-weight:500;font-size:14px;color:var(--ink)}
+.rail .rv small{font-size:12px;color:var(--ink-3);font-weight:400;margin-left:2px}
+.rail .rp{text-align:right;font-size:12px;color:var(--ink-3);min-width:34px}
+
+/* ranked bars */
+.rank{display:grid;gap:14px}
+.rbar2{display:grid;grid-template-columns:110px minmax(0,1fr) 64px;align-items:center;gap:14px;font-size:14px}
+.rbar2 .rl{color:var(--ink-2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.rbar2.me .rl{color:var(--ink);font-weight:600}
+.rbar2 .rt{height:9px;border-radius:5px;background:var(--track);overflow:hidden}
+.rbar2 .rt b{display:block;height:100%;border-radius:5px;background:var(--accent)}
+.rbar2 .rvn{text-align:right;font-weight:500;color:var(--ink)}
+
+/* ring */
+.ringwrap{display:flex;align-items:center;gap:20px}
+.ring{width:104px;height:104px;flex:none}
+.ring .rtxt{font-size:20px;font-weight:300;fill:var(--ink)}
+.ring .rsub{font-size:12px;fill:var(--ink-3);font-weight:500;}
+
+/* trend chart */
+.chart{width:100%;height:auto;display:block;overflow:visible}
+.chart .grid line{stroke:var(--line)}
+.chart .axl{fill:var(--ink-3);font:500 12px -apple-system,sans-serif;}
+.chart .axunit{fill:var(--ink-3);font:600 12px -apple-system,sans-serif;text-transform:none}
+.chart .tgt{stroke:var(--warn);stroke-width:1.2;stroke-dasharray:3 4}
+.chart .tgtl{fill:var(--warn);font:600 12px -apple-system,sans-serif;}
+.chart .dot{fill:var(--accent);stroke:#fff;stroke-width:2}
+.chart .dlab{fill:var(--ink);font:500 12px -apple-system,sans-serif}
+
+.two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:1px}
+.two>.card{border:0;border-radius:0}
+@media(max-width:900px){.two{grid-template-columns:1fr}}

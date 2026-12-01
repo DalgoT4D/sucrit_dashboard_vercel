@@ -1,0 +1,9 @@
+/* Reset and base typography. */
+*{box-sizing:border-box}
+html,body{margin:0;background:var(--page);transition:background-color .35s;color:var(--ink);
+  font:14px/1.55 -apple-system,BlinkMacSystemFont,"SF Pro Text","Segoe UI",Inter,Roboto,sans-serif;
+  -webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility}
+h1,h2,h3{margin:0;font-weight:500;}
+button{font:inherit;color:inherit}
+.tnum{font-variant-numeric:tabular-nums}
+.caps{}

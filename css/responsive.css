@@ -1,0 +1,29 @@
+/* Mobile / narrow-screen overrides. Keep last so they win the cascade. */
+/* mobile */
+.mtop{display:none}
+@media(max-width:860px){
+  #app{grid-template-columns:1fr}
+  .side{position:fixed;left:0;top:0;bottom:0;width:272px;z-index:95;transform:translateX(-103%);transition:.22s;box-shadow:0 0 40px rgba(0,0,0,.12)}
+  body.navopen .side{transform:none}
+  .mtop{display:flex;align-items:center;gap:12px;position:sticky;top:0;z-index:60;padding:14px 20px;background:var(--panel);border-bottom:1px solid var(--line)}
+  .mtop button{background:none;border:0;display:grid;gap:4px;cursor:pointer;padding:4px}
+  .mtop button i{display:block;width:18px;height:1.5px;background:var(--ink);border-radius:2px}
+  .mtop b{font-size:14px;font-weight:600}
+  .mscrim{position:fixed;inset:0;background:rgba(0,0,0,.3);z-index:90;opacity:0;pointer-events:none;transition:.2s}
+  body.navopen .mscrim{opacity:1;pointer-events:auto}
+  .page{padding:28px 20px 70px}
+  .phead h1{font-size:28px}
+  .hero h1{font-size:28px}.hero .bignum{font-size:64px}
+  .hero-row{grid-template-columns:1fr;gap:28px}
+  .kgrid{grid-template-columns:1fr}
+  .detail-top{grid-template-columns:1fr}
+  .meds{grid-template-columns:repeat(3,1fr);gap:24px 12px}
+  .med-ph{width:92px;height:92px}
+  .two{grid-template-columns:1fr}
+  .cloudrow{max-width:100%;gap:2px}
+  .carrow{padding-bottom:20px;font-size:14px}
+  .picto{flex-direction:column;align-items:flex-start;gap:10px}
+  .picto .cars{max-width:100%}
+  .co2row{flex-wrap:wrap}
+}
+@media(min-width:861px){.mscrim{display:none}}

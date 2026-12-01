@@ -1,0 +1,21 @@
+/* Design tokens: every colour lives here. Per-section page tints are set by html[data-sec] (see render() in js/app/router.js). */
+:root{
+  --bg:#ffffff; --page:#e6f1f0; --bg-2:#f7f8fb; --panel:#ffffff; --panel-2:#ffffff; --raised:#f2f4f8;
+  --line:#e6e9f0; --line-2:#d7dce6; --line-3:#c3cad8;
+  --ink:#14233f; --ink-2:#44506a; --ink-3:#7b869b; --ink-4:#a7b0c2; --track:#e6e9f0;
+  --accent:#0F244C; --accent-soft:#e7ebf3; --brand:#0F244C;
+  --good:#2f8f6a; --warn:#8a94a6; --bad:#C5496B;
+  /* navy family: emissions / clean-power totals / transport / money / storage (sections) */
+  --sec-ghg:#0F244C; --sec-pow:#1A315C; --sec-trn:#C5496B; --sec-fin:#26406E; --sec-pol:#5E7596;
+  /* energy sources (reserved, logo): solar amber, wind sky, hydro royal, biomass orange, nuclear violet */
+  --solar:#F0AF3D; --hydro:#1C47BA; --wind:#4A99F1; --nuc:#6252CC; --bio:#EC8847;
+  /* transport (rose) */
+  --ev:#C5496B; --bus:#E08BA0;
+}
+/* page tint follows the section being viewed (set on <html data-sec>) */
+html[data-sec="home"]{--page:#e4f0ef}   /* overview: soft blue-green */
+html[data-sec="Emissions"]{--page:#e9efe6}   /* sage, ground / air */
+html[data-sec="Clean power"]{--page:#e5eef7}   /* sky, power */
+html[data-sec="Transport"]{--page:#f6e9ed}   /* rose, matches transport accent */
+html[data-sec="Finance"]{--page:#f4eedd}   /* warm sand, money */
+html[data-sec="Policy & learning"]{--page:#ece9f5}   /* lavender, policy */
