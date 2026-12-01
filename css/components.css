@@ -16,7 +16,7 @@
 .statuschip .dot{width:7px;height:7px;border-radius:50%;background:var(--accent)}
 .hero .bignum{font-size:64px;font-weight:300;line-height:.9;color:var(--ink)}
 .hero .bignum small{font-size:inherit;font-weight:inherit;color:inherit;margin-left:.04em}
-.hero .bignum .bnlab{display:block;font-size:14px;font-weight:400;color:var(--ink-3);margin-top:14px;line-height:1.3}
+.hero .bignum .bnlab{display:block;font-size:13px;max-width:34ch;font-weight:400;color:var(--ink-3);margin-top:14px;line-height:1.3}
 
 /* big number + caption on a detail-page card: number on top, caption underneath, always left-aligned */
 .bigstat{display:flex;flex-direction:column;align-items:flex-start;gap:6px;margin:6px 0 16px}

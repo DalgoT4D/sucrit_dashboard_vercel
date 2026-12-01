@@ -37,7 +37,7 @@ function renderHome(){
         <p class="lede">SuCRIT monitors progress nationally and supports implementation in ${STATES.slice(0,-1).join(", ")} and ${STATES[STATES.length-1]}. India's emissions intensity of GDP in ${year} is <b>${cut==null?"–":fmt(cut,1)+"%"}</b> below 2005 levels; the NDC asks for ${fmt(goal,0)}% by 2030.</p>
       </div>
       <div>
-        <div class="bignum tnum">${cut==null?"–":fmt(cut,1)}<small>%</small><span class="bnlab">below 2005 levels</span></div>
+        <div class="bignum tnum">${cut==null?"–":fmt(cut,1)}<small>%</small><span class="bnlab">reduction in emissions intensity of GDP, compared with 2005</span></div>
         ${emissionsFume()}
       </div>
     </div>
