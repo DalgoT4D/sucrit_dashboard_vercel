@@ -25,8 +25,7 @@ function builtUsed(){
   const usedY=Y(gen), capY=Y(cap);
   const labs=[["100","All power plants"],[fmt(cap,0)+"%","Non-fossil plants"],[fmt(gen,0)+"%","Non-fossil electricity"]];
   return `<div class="card">
-    <div class="ct">India has built more non-fossil capacity than it generates</div>
-    <div class="ctsub">Of every 100 units of capacity, ${fmt(cap,0)} are non-fossil, but only ${fmt(gen,0)} of every 100 units of electricity generated are. Non-fossil plants run fewer hours than coal.</div>
+    <div class="ct" style="font-size:18px;margin-bottom:14px">There is a gap of ${fmt(cap-gen,0)} percentage points between the non-fossil capacity India has built and the non-fossil electricity it generates</div>
     <svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%">
       <rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="#f2f4f8"/>
       <path d="${funnel}" fill="${built}" fill-opacity=".2"/>

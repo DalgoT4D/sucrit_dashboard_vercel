@@ -6,7 +6,7 @@ function p_co2(){
   <div class="detail-top">
     <div class="card"><div class="ct">Carbon per unit of electricity</div><div class="ctsub">Grams of CO₂ for each kWh, falling as the grid cleans up</div>
       <div class="bigstat"><span class="bsn tnum" style="color:${pcol("co2")}">${fmt(D[g].ei[year],0)}</span><span class="bsl">g CO₂ / kWh</span></div>
-      <div style="font-size:12.5px;color:var(--ink-3)">Down from ${fmt(D.National.ei[2023],0)} in 2023. The fossil fleet alone emits about 822 g/kWh, clean power pulls the average down.</div>
+      <div style="font-size:12.5px;color:var(--ink-3)">${year>2023?`Down from ${fmt(D[g].ei[2023],0)} in 2023. `:""}${sheetNum("3A",g,year,"Fossil fleet only")!=null?`The fossil fleet alone emits about ${fmt(sheetNum("3A",g,year,"Fossil fleet only"),0)} g/kWh, clean power pulls the average down.`:""}</div>
     </div>
     <div class="card"><div class="ct">The downward trend</div><div class="ctsub">${g==="National"?"India":g} · g CO₂ / kWh</div>
       ${trend(series,{color:pcol("co2"),unit:" gCO₂/kWh"})}

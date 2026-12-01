@@ -59,3 +59,8 @@
 .two{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border:1px solid var(--line);border-radius:10px;overflow:hidden;margin-top:1px}
 .two>.card{border:0;border-radius:0}
 @media(max-width:900px){.two{grid-template-columns:1fr}}
+
+/* rail rows with a vehicle icon: one colour, wider name column */
+.rail.icons .rr{grid-template-columns:150px minmax(0,1fr) auto}
+.rail.icons .rln{gap:10px}
+.rico{width:22px;height:22px;flex:none;color:var(--ev)}

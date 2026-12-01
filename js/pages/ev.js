@@ -2,12 +2,11 @@
 function p_ev(){
   const p=PAGE("ev"), g=geo;
   const series=eSeries(EXTRA.ev[g]||EXTRA.ev.National);
-  const segs=[["Two-wheelers",6.6],["Three-wheelers",31.7],["Cars",4.6],["Buses",6.4],["Trucks",1.6]];
+  const segs=[["Two-wheelers",6.6,"scooter"],["Three-wheelers",31.7,"rickshaw"],["Cars",4.6,"car"],["Buses",6.4,"bus"],["Trucks",1.6,"truck"]];
   return phead(p,`${conf("mock")} · ${g==="National"?"India":g} · FY2025-26`)+`
   <div class="detail-top">
     <div class="card"><div class="ct">Electric share of new sales</div><div class="ctsub">India · by vehicle category</div>
-      ${rail(segs.map((s,i)=>({name:s[0],v:s[1],unit:"%",color:[css("--brand"),css("--wind"),css("--hydro"),css("--solar"),css("--nuc")][i]})))}
-      <div style="margin-top:10px;font-size:11.5px;color:var(--ink-4)">Three-wheelers (e-rickshaws) lead; trucks barely started.</div>
+      ${rail(segs.map(s=>({name:s[0],icon:s[2],v:s[1],unit:"%",color:pcol("ev")})),{share:false})}
     </div>
     <div class="card"><div class="ct">Zero-emission vehicle share over time</div><div class="ctsub">${g==="National"?"India":g} · target 30% by 2030</div>
       ${trend(series,{color:pcol("ev"),unit:"%",target:30,targetLabel:"2030 · 30%"})}

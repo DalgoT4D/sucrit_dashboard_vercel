@@ -11,17 +11,17 @@ See the tree in README.md. There is no build step; `index.html` links plain scri
 | Card, hero, KPI, label styling | `css/components.css` |
 | Chart styling | `css/charts.css`; chart code templates are in `js/lib/charts.js` |
 | Mobile behaviour | `css/responsive.css` |
-| A number | `js/data/indicators.js`, `EXTRA` in `js/config/model.js`, or the Google Sheet |
+| A number | the Google Sheet (indicators 1, 3, 3A), else `js/data/indicators.js` / `EXTRA` in `js/config/model.js` |
 | Sidebar order, names, units | `js/config/pages.js` |
 | One indicator page | its file in `js/pages/` |
 | Overview blocks | `js/pages/overview.js` and `js/components/` |
 | Nav, filters, scroll behaviour | `js/app/` |
 
-**Script order matters** (set in `index.html`): data, config/model, sheet, colors, lib, components, pages, then `config/pages.js` (it references page render functions at load), app, export, and `boot.js` last. A new page file goes in the pages group, before `config/pages.js`. Top-level code must not call functions from files that load later; do start-up work in `boot.js`.
+**Script order matters** (set in `index.html`): data (incl. sheet-snapshot before sheet), config/model, colors, lib, components, pages, then `config/pages.js` (it references page render functions at load), app, export, and `boot.js` last. A new page file goes in the pages group, before `config/pages.js`. Top-level code must not call functions from files that load later; do start-up work in `boot.js`.
 
 ## Rules that matter
 - **Scroll:** in-page changes call `render()` with no argument, which keeps scroll position. Only navigation uses `go()`, which jumps to top. Do not call `window.scrollTo` yourself after a redraw.
-- **Live data:** read sheet values through `sheetNum(indicator, region, year, metricPrefix)`. `SHEET` starts as an embedded snapshot and is replaced when `/api/sheet` responds, then the home page re-renders. Keep the snapshot in step if the sheet's indicator 1 rows change.
+- **Live data:** the sheet feeds indicators 1, 3 and 3A. Read values through `sheetNum(indicator, region, year, metricPrefix)`. `SHEET` starts as `js/data/sheet-snapshot.js` and is replaced when `/api/sheet` responds; `syncFromSheet()` then copies indicators 3 and 3A into `D[geo].gen` and `D[geo].ei`. After the sheet changes, refresh the snapshot with `node scripts/update-snapshot.mjs`. Use the plain CSV export, not gviz (it blanks cells).
 - **Placeholders:** pages with no data use `p_await`, which shows only the title and a "Placeholder · Data currently not available" box. Do not add explanatory text there.
 - **Colours:** page tint comes from `html[data-sec]` (set in `render()`), via `--page`. Cards use `--panel` (white). Navy is the brand colour. Energy-source colours (solar, wind, hydro, bio, nuclear) are reserved for those sources, and rose is for transport.
 - **Corners:** boxes use a 10px radius (same as the `.ovr` Overview button). Grouped panels (`.kgrid`, `.detail-top`, `.two`) round the outer block with `overflow:hidden`, and their inner cards stay square.
@@ -34,6 +34,5 @@ See the tree in README.md. There is no build step; `index.html` links plain scri
 - Live data: `npx vercel dev`. Opening the file directly shows the snapshot.
 
 ## Known gaps
-- `p_emissions` (Emissions intensity detail page) still shows the old 21.7% modelled-vs-BAU figure and hard-coded values. Rewrite it from the sheet.
-- Indicators other than indicator 1 are still hard-coded.
+- Indicators other than 1, 3 and 3A are still hard-coded and may be stale. Compare 2, 2A and 2B against the sheet next.
 - The `SHORT` map (UP, MH, TN) remains in the code. Bracketed state abbreviations were removed from map callouts.

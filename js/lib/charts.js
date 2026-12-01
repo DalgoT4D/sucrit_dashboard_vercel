@@ -62,8 +62,9 @@ function ring(val,max,{label="",unit="",color=null}={}){
 function rail(items,opts={}){
   const share=opts.share!==false;
   const mx=Math.max(...items.map(i=>i.v||0))||1, tot=items.reduce((a,i)=>a+(i.v||0),0)||1;
-  return `<div class="rail">`+items.map(i=>`<div class="rr">
-    <div class="rln"><i style="background:${i.color}"></i>${i.name}</div>
+  const icons=items.some(i=>i.icon); /* rows with icons: one colour for all bars, icon instead of a colour dot */
+  return `<div class="rail${icons?" icons":""}">`+items.map(i=>`<div class="rr">
+    <div class="rln">${i.icon?svg(i.icon,"rico"):`<i style="background:${i.color}"></i>`}${i.name}</div>
     <div class="rbar"><b style="width:${((i.v||0)/mx*100).toFixed(1)}%;background:${i.color}"></b></div>
     <div><span class="rv">${fmt(i.v,(i.v!=null&&i.v<10&&i.v%1!==0)?1:0)}<small>${i.unit||""}</small></span>${share?`<div class="rp">${Math.round((i.v||0)/tot*100)}%</div>`:""}</div>
   </div>`).join("")+`</div>`;

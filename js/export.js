@@ -28,13 +28,13 @@ function exportCSV(){
 const stName=g=>g==="National"?"India (National)":g;
 const DLSRC={
   capacity:"SuCRIT consolidated sheet — MNRE / CEA",
-  elec:"SuCRIT consolidated sheet — CEA",
-  co2:"SuCRIT consolidated sheet — CEA emission factors",
+  elec:"SuCRIT Master Sheet — indicator 3 (NITI Aayog ICED)",
+  co2:"SuCRIT Master Sheet — indicator 3A (CEA CO2 Baseline Database)",
   storage:"SuCRIT consolidated sheet — MNRE / state tenders",
   capital:"SuCRIT Secretariat — investor pipeline (indicators 7 & 7A)",
   ev:"Placeholder — awaiting VAHAN / partner data",
   bus:"Placeholder — awaiting partner data",
-  emis:"WRI India — modelled, beyond business-as-usual"
+  emis:"SuCRIT Master Sheet — indicator 1"
 };
 function dRows(keys,base,src){ /* keys: [[metric,key,unit]] pulled from D across all states */
   const rows=[];
@@ -72,9 +72,8 @@ function dlRows(id){
     r.push(["Project concepts","count","India (National)","to Sep 2026",iv.projects,"Measured",S.capital]);
     r.push(["Investor events","count","India (National)","to Sep 2026",iv.events,"Measured",S.capital]);
     r.push(["Transactions signed","count","India (National)","to Sep 2026",1,"Measured",S.capital+" (MH e-trucks)"]); return r; }
-  if(id==="emis") return [
-    ["Extra cut in emissions intensity vs business-as-usual","%","India (National)","2025",7.4,"Modelled",S.emis],
-    ["Extra cut in emissions intensity vs business-as-usual","%","India (National)",2030,21.7,"Modelled",S.emis+" — vs BAU, not vs 2005 (indicator 1 baseline to reconcile)"]];
+  if(id==="emis") return SHEET.rows.filter(r=>r.Indicator==="1"&&r.Region==="National"&&r.Metric.startsWith(GHGM)&&r.Value!=="")
+    .map(r=>["Reduction in GHG emissions intensity of GDP (base 2005)","%","India (National)",+r.Year,ghgCut(r.Year),"Master Sheet",S.emis]);
   return null; /* mock / no data yet */
 }
 function exportIndicator(id){
