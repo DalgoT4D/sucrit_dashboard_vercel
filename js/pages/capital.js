@@ -21,13 +21,13 @@ function p_capital(){
 /* containment bar: announced (outline) vs delivered (fill) */
 function containment(announced,delivered,col){
   col=col||css("--accent");
-  const W=560,H=86,L=4,R=120,bw=W-L-R, bh=30, y=28;
-  const aw=bw, dw=bw*(delivered/announced);
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%">
-    <rect x="${L}" y="${y}" width="${aw}" height="${bh}" rx="6" fill="none" stroke="${col}" stroke-width="1.6" stroke-dasharray="5 4"/>
-    <rect x="${L}" y="${y}" width="${dw}" height="${bh}" rx="6" fill="${col}" fill-opacity=".9"/>
-    <text x="${L}" y="${y-8}" class="axl" fill="var(--ink-2)">Delivered $${delivered}m</text>
-    <text x="${L+aw}" y="${y-8}" class="axl" text-anchor="end" fill="${col}">Announced $${announced}m</text>
-    <text x="${L+aw+8}" y="${y+bh/2+4}" class="axl" fill="var(--ink-3)">goal $1.2bn</text>
-  </svg>`;
+  const W=560,H=86,L=4,R=120,bw=W-L-R,bh=30,y=28;
+  const x=d3.scaleLinear([0,announced],[0,bw]);
+  const svg=D3U.svg(W,H,"chart","width:100%");
+  svg.append("rect").attr("x",L).attr("y",y).attr("width",bw).attr("height",bh).attr("rx",6).attr("fill","none").attr("stroke",col).attr("stroke-width",1.6).attr("stroke-dasharray","5 4");
+  svg.append("rect").attr("x",L).attr("y",y).attr("width",x(delivered)).attr("height",bh).attr("rx",6).attr("fill",col).attr("fill-opacity",.9);
+  svg.append("text").attr("class","axl").attr("x",L).attr("y",y-8).attr("fill","var(--ink-2)").text(`Delivered $${delivered}m`);
+  svg.append("text").attr("class","axl").attr("x",L+bw).attr("y",y-8).attr("text-anchor","end").attr("fill",col).text(`Announced $${announced}m`);
+  svg.append("text").attr("class","axl").attr("x",L+bw+8).attr("y",y+bh/2+4).attr("fill","var(--ink-3)").text("goal $1.2bn");
+  return D3U.out(svg);
 }

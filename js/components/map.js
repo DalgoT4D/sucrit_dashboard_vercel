@@ -1,52 +1,43 @@
 /* India capacity map, mix strip, and the colour mixing helper. */
 /* ---- India choropleth map ---- */
 function mapBlock(){
-  const W=860,H=560,OX=210,OY=12;
+  const W=860,H=560,OX=210,OY=12, hpad=18, cw=214;
   const SNS={solar:"Solar",wind:"Wind",hydro:"Hydro",bio:"Biomass",nuc:"Nuclear"};
   const src=mapSrc!=="total", srcVar=src?SRC.find(s=>s[0]===mapSrc)[2]:null, srcHex=src?css(srcVar):null;
   const srcName=src?SNS[mapSrc]:"capacity";
   const met=g=>src?(D[g][mapSrc][year]||0):D[g].total[year];
-  const mx=Math.max(...STATES.map(met))||1;
+  const mx=d3.max(STATES,met)||1;
   const loHex=src?mix(srcHex,"#ffffff",.72):"#cdd5e4", hiHex=src?mix(srcHex,"#1a1a16",.18):"#1A315C";
-  const col=v=>mix(loHex,hiHex,Math.sqrt(v/mx));
-  let paths="";
-  for(const [n,p] of Object.entries(MAP.states)){
-    if(STATES.includes(n)) paths+=`<path class="ms sel" data-g="${n}" d="${p.d}" style="fill:${col(met(n))}"/>`;
-    else paths+=`<path class="ms" d="${p.d}"/>`;
-  }
+  const col=d3.scalePow().exponent(.5).domain([0,mx]).range([loHex,hiHex]).interpolate(d3.interpolateRgb);
+  const svg=D3U.svg(W,H).attr("id","mapSvg");
+  svg.append("g").attr("transform",`translate(${OX} ${OY})`).selectAll("path").data(Object.entries(MAP.states)).join("path")
+    .attr("class",([n])=>"ms"+(STATES.includes(n)?" sel":"")).attr("d",([,p])=>p.d)
+    .attr("data-g",([n])=>STATES.includes(n)?n:null).style("fill",([n])=>STATES.includes(n)?col(met(n)):null);
   const CO={"Uttar Pradesh":[8,70],"Maharashtra":[8,250],"Tamil Nadu":[8,410],"Bihar":[412,8],"Assam":[642,170],"Odisha":[642,360]};
-  let co="";
-  for(const g of STATES){
-    const [cx,cy]=CO[g]; const cw=214, hpad=18;
-    let body="", ch, hdr;
-    if(src){
-      const v=met(g), sc=srcVar; hdr=`${g.toUpperCase()}`; const rowH=30, hh=46; ch=hh+rowH;
-      const barMax=cw-hpad*2, ry=cy+hh+6;
-      body=`<rect x="${cx+hpad}" y="${ry-7}" width="8" height="8" rx="1.5" fill="var(${sc})"/>
-        <text class="co-row" x="${cx+hpad+13}" y="${ry}">${SNS[mapSrc]}</text>
-        <text class="co-v" x="${cx+cw-hpad}" y="${ry}" text-anchor="end">${fmt(v,2)} GW</text>
-        <rect class="co-track" x="${cx+hpad}" y="${ry+8}" width="${barMax}" height="3" rx="1.5"/>
-        <rect x="${cx+hpad}" y="${ry+8}" width="${(v/mx*barMax).toFixed(1)}" height="3" rx="1.5" fill="var(${sc})"/>`;
-    } else {
-      const v=D[g].total[year]; hdr=`${g.toUpperCase()} · ${fmt(v,2)} GW`;
-      /* total view: both measures per state. Built = non-fossil share of capacity, Generated = non-fossil share of electricity */
-      const rows=[{n:"Built",v:D[g].s2a[year],c:"var(--wind)"},{n:"Generated",v:D[g].gen[year],c:pcol("elec")}];
-      const rowH=28, hh=48; ch=hh+rows.length*rowH+6; const barMax=cw-hpad*2;
-      rows.forEach((r,i)=>{const ry=cy+hh+i*rowH;
-        body+=`<rect x="${cx+hpad}" y="${ry-6}" width="7" height="7" rx="1.5" fill="${r.c}"/>
-        <text class="co-row" x="${cx+hpad+12}" y="${ry}">${r.n}</text>
-        <text class="co-v" x="${cx+cw-hpad}" y="${ry}" text-anchor="end">${r.v==null?"–":fmt(r.v,1)+"%"}</text>
-        <rect class="co-track" x="${cx+hpad}" y="${ry+8}" width="${barMax}" height="3" rx="1.5"/>
-        <rect x="${cx+hpad}" y="${ry+8}" width="${r.v==null?0:(Math.min(r.v,100)/100*barMax).toFixed(1)}" height="3" rx="1.5" fill="${r.c}"/>`;
-      });
-    }
-    co+=`<g><rect class="callout" x="${cx}" y="${cy}" width="${cw}" height="${ch}" rx="10"/>
-      <text class="co-n" x="${cx+hpad}" y="${cy+28}">${hdr}</text>
-      <line class="co-rule" x1="${cx+hpad}" y1="${cy+(src?40:35)}" x2="${cx+cw-hpad}" y2="${cy+(src?40:35)}"/>${body}</g>`;
-  }
+  const barMax=cw-hpad*2;
+  STATES.forEach(g=>{
+    const [cx,cy]=CO[g];
+    const rows=src?[{n:SNS[mapSrc],v:met(g),max:mx,c:`var(${srcVar})`,txt:fmt(met(g),2)+" GW"}]
+      :[{n:"Built",v:D[g].s2a[year],max:100,c:"var(--wind)"},{n:"Generated",v:D[g].gen[year],max:100,c:pcol("elec")}]
+        .map(r=>({...r,txt:r.v==null?"–":fmt(r.v,1)+"%"}));
+    const rowH=src?30:28, hh=src?46:48, ch=hh+rows.length*rowH+(src?0:6);
+    const hdr=src?g.toUpperCase():`${g.toUpperCase()} · ${fmt(D[g].total[year],2)} GW`;
+    const G=svg.append("g");
+    G.append("rect").attr("class","callout").attr("x",cx).attr("y",cy).attr("width",cw).attr("height",ch).attr("rx",10);
+    G.append("text").attr("class","co-n").attr("x",cx+hpad).attr("y",cy+28).text(hdr);
+    G.append("line").attr("class","co-rule").attr("x1",cx+hpad).attr("x2",cx+cw-hpad).attr("y1",cy+(src?40:35)).attr("y2",cy+(src?40:35));
+    const bar=d3.scaleLinear([0,1],[0,barMax]);
+    rows.forEach((r,i)=>{
+      const ry=src?cy+hh+6:cy+hh+i*rowH, sz=src?8:7;
+      G.append("rect").attr("x",cx+hpad).attr("y",ry-(src?7:6)).attr("width",sz).attr("height",sz).attr("rx",1.5).attr("fill",r.c);
+      G.append("text").attr("class","co-row").attr("x",cx+hpad+(src?13:12)).attr("y",ry).text(r.n);
+      G.append("text").attr("class","co-v").attr("x",cx+cw-hpad).attr("y",ry).attr("text-anchor","end").text(r.txt);
+      G.append("rect").attr("class","co-track").attr("x",cx+hpad).attr("y",ry+8).attr("width",barMax).attr("height",3).attr("rx",1.5);
+      G.append("rect").attr("x",cx+hpad).attr("y",ry+8).attr("width",r.v==null?0:bar(Math.min(r.v/r.max,1))).attr("height",3).attr("rx",1.5).attr("fill",r.c);
+    });
+  });
   const rampStyle=`background:linear-gradient(90deg,${loHex},${hiHex})`;
-  return `<div class="mapwrap"><svg id="mapSvg" viewBox="0 0 ${W} ${H}">
-    <g transform="translate(${OX} ${OY})">${paths}</g>${co}</svg>
+  return `<div class="mapwrap">${D3U.out(svg)}
     <div class="maplegend"><span>Lower</span><div class="ramp" style="${rampStyle}"></div><span>Higher ${srcName}</span><span style="margin-left:16px;display:inline-flex;align-items:center;gap:7px"><i style="width:12px;height:12px;border:1px solid var(--line-2);background:#f4f2ec;display:inline-block"></i>Not a SuCRIT state</span></div>
     ${src?"":`<div class="maplegend" style="margin-top:8px"><span><b style="color:var(--ink-2)">Built</b> = non-fossil share of installed capacity · <b style="color:var(--ink-2)">Generated</b> = non-fossil share of electricity generated · click a state for its detail</span></div>`}
   </div>`;

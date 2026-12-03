@@ -9,7 +9,8 @@ index.html            page shell only: links the CSS and scripts in order
 css/                  tokens (all colours), base, layout, components, charts, widgets, visuals, responsive
 js/data/              indicators.js (values), map-shapes.js (state outlines), sheet.js + sheet-snapshot.js (Google Sheet link)
 js/config/            model.js (years, states, selection), colors.js (colour rules), pages.js (sidebar registry)
-js/lib/               icons.js, format.js, charts.js (chart templates)
+js/lib/               icons.js, format.js, charts.js (D3 chart templates)
+js/vendor/            d3.min.js (D3 v7.9.0, copied in so the page works offline)
 js/components/        reusable blocks: emissions visuals, overview visuals, map
 js/pages/             one file per page (overview, capacity, elec, co2, ev, storage, capital, bus, emissions, shared)
 js/app/               nav.js (sidebar + filters), router.js (go / render)
@@ -21,7 +22,7 @@ scripts/              update-snapshot.mjs (refreshes js/data/sheet-snapshot.js)
 img/, sucrit-logo-t.png
 ```
 
-There is no build step. Scripts are plain `<script>` tags that share globals, so the dashboard still opens as a local file. Order in `index.html` matters.
+There is no build step. Charts are drawn with D3 (loaded from `js/vendor/`). Scripts are plain `<script>` tags that share globals, so the dashboard still opens as a local file. Order in `index.html` matters.
 
 ## Pages
 

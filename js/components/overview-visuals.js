@@ -14,30 +14,27 @@ function evPictograph(){
 
 /* --- built vs used flow: the solid band is clean electricity used; faded funnel above is built-but-not-used --- */
 function builtUsed(){
-  const W=600,H=190,T=16,B=54,L=6,R=6; const iw=W-L-R, ih=H-T-B, yB=T+ih;
+  const W=600,H=190,T=16,B=54,L=6,R=6, iw=W-L-R, ih=H-T-B, yB=T+ih;
   const cap=D.National.s2a[2026], gen=D.National.gen[2026], built="#1A315C", genc="#35527E";
   const nodes=[{t:0,v:100},{t:.5,v:cap},{t:1,v:gen}];
-  const X=t=>L+iw*t, Y=v=>yB-(v/100)*ih;
-  const up=nodes.map(p=>[X(p.t),Y(p.v)]);
-  let d=`M${up[0][0]} ${up[0][1].toFixed(1)}`;
-  for(let i=1;i<up.length;i++){const a=up[i-1],b=up[i],mx=(a[0]+b[0])/2; d+=` C ${mx} ${a[1].toFixed(1)}, ${mx} ${b[1].toFixed(1)}, ${b[0]} ${b[1].toFixed(1)}`;}
-  const funnel=d+` L ${X(1)} ${yB} L ${X(0)} ${yB} Z`;
+  const X=d3.scaleLinear([0,1],[L,L+iw]), Y=d3.scaleLinear([0,100],[yB,T]);
   const usedY=Y(gen), capY=Y(cap);
+  const svg=D3U.svg(W,H,"chart","width:100%");
+  svg.append("rect").attr("x",L).attr("y",T).attr("width",iw).attr("height",ih).attr("fill","#f2f4f8");
+  svg.append("path").attr("d",d3.area().curve(d3.curveBumpX).x(d=>X(d.t)).y0(yB).y1(d=>Y(d.v))(nodes)).attr("fill",built).attr("fill-opacity",.2);
+  svg.append("rect").attr("x",L).attr("y",usedY).attr("width",iw).attr("height",yB-usedY).attr("fill",genc);
+  svg.append("line").attr("x1",L).attr("x2",W-R).attr("y1",usedY).attr("y2",usedY).attr("stroke","#24406b").attr("stroke-width",1.4).attr("stroke-dasharray","4 3");
+  svg.append("line").attr("x1",L).attr("x2",W-R).attr("y1",capY).attr("y2",capY).attr("stroke",built).attr("stroke-width",1.2).attr("stroke-dasharray","3 3").attr("opacity",.65);
+  const t=(x,y,txt,style,anchor)=>svg.append("text").attr("x",x).attr("y",y).attr("text-anchor",anchor||null).attr("style",style).text(txt);
+  t(W-R-6,capY-6,`Built: ${fmt(cap,0)}% non-fossil capacity`,`font:500 12px -apple-system,sans-serif;fill:${built}`,"end");
+  t(W-R-6,usedY+15,`Generated: ${fmt(gen,0)}% non-fossil electricity`,"font:500 12px -apple-system,sans-serif;fill:#fff","end");
+  t(L+10,(capY+usedY)/2+4,`${fmt(cap-gen,0)}-point gap: built, not generated`,"font:400 12px -apple-system,sans-serif;fill:var(--ink-2)");
   const labs=[["100","All power plants"],[fmt(cap,0)+"%","Non-fossil plants"],[fmt(gen,0)+"%","Non-fossil electricity"]];
+  labs.forEach((l,i)=>{const xx=X(nodes[i].t)+(i===0?4:i===2?-4:0), an=i===0?"start":i===2?"end":"middle";
+    t(xx,H-22,l[0],"font:300 20px -apple-system,sans-serif;fill:var(--ink)",an); t(xx,H-7,l[1],"font:400 12px -apple-system,sans-serif;fill:var(--ink-3)",an);});
   return `<div class="card">
     <div class="ct" style="font-size:18px;margin-bottom:14px">There is a gap of ${fmt(cap-gen,0)} percentage points between the non-fossil capacity India has built and the non-fossil electricity it generates</div>
-    <svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%">
-      <rect x="${L}" y="${T}" width="${iw}" height="${ih}" fill="#f2f4f8"/>
-      <path d="${funnel}" fill="${built}" fill-opacity=".2"/>
-      <rect x="${L}" y="${usedY.toFixed(1)}" width="${iw}" height="${(yB-usedY).toFixed(1)}" fill="${genc}"/>
-      <line x1="${L}" y1="${usedY.toFixed(1)}" x2="${W-R}" y2="${usedY.toFixed(1)}" stroke="#24406b" stroke-width="1.4" stroke-dasharray="4 3"/>
-      <line x1="${L}" y1="${capY.toFixed(1)}" x2="${W-R}" y2="${capY.toFixed(1)}" stroke="${built}" stroke-width="1.2" stroke-dasharray="3 3" opacity=".65"/>
-      <text x="${W-R-6}" y="${(capY-6).toFixed(1)}" text-anchor="end" style="font:500 12px -apple-system,sans-serif;fill:${built}">Built: ${fmt(cap,0)}% non-fossil capacity</text>
-      <text x="${W-R-6}" y="${(usedY+15).toFixed(1)}" text-anchor="end" style="font:500 12px -apple-system,sans-serif;fill:#fff">Generated: ${fmt(gen,0)}% non-fossil electricity</text>
-      <text x="${L+10}" y="${((capY+usedY)/2+4).toFixed(1)}" style="font:400 12px -apple-system,sans-serif;fill:var(--ink-2)">${fmt(cap-gen,0)}-point gap: built, not generated</text>
-      ${labs.map((l,i)=>`<text x="${X(nodes[i].t)+(i===0?4:i===2?-4:0)}" y="${H-22}" text-anchor="${i===0?"start":i===2?"end":"middle"}" style="font:300 20px -apple-system,sans-serif;fill:var(--ink)">${l[0]}</text>
-        <text x="${X(nodes[i].t)+(i===0?4:i===2?-4:0)}" y="${H-7}" text-anchor="${i===0?"start":i===2?"end":"middle"}" style="font:400 12px -apple-system,sans-serif;fill:var(--ink-3)">${l[1]}</text>`).join("")}
-    </svg>
+    ${D3U.out(svg)}
   </div>`;
 }
 

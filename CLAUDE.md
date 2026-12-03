@@ -9,7 +9,7 @@ See the tree in README.md. There is no build step; `index.html` links plain scri
 |---|---|
 | A colour, or a section tint | `css/tokens.css` (CSS) and `js/config/colors.js` (colours used in JS charts) |
 | Card, hero, KPI, label styling | `css/components.css` |
-| Chart styling | `css/charts.css`; chart code templates are in `js/lib/charts.js` |
+| Chart styling | `css/charts.css`; D3 chart code is in `js/lib/charts.js` |
 | Mobile behaviour | `css/responsive.css` |
 | A number | the Google Sheet (indicators 1, 3, 3A), else `js/data/indicators.js` / `EXTRA` in `js/config/model.js` |
 | Sidebar order, names, units | `js/config/pages.js` |
@@ -27,6 +27,11 @@ See the tree in README.md. There is no build step; `index.html` links plain scri
 - **Corners:** boxes use a 10px radius (same as the `.ovr` Overview button). Grouped panels (`.kgrid`, `.detail-top`, `.two`) round the outer block with `overflow:hidden`, and their inner cards stay square.
 - **Copy:** no "on track" claims on the overview. The narrative is national monitoring plus implementation in six states.
 - Keep the page working as a plain local file (no server): anything using `/api/sheet` needs a fallback.
+
+## Charts (D3)
+Charts are built with D3 v7.9.0 (`js/vendor/d3.min.js`, loaded first in `index.html`). Each chart function returns an HTML/SVG string by building a detached element with D3 and returning its `outerHTML` (`D3U.out(sel)`), so pages still drop charts into templates. Reusable ones are in `js/lib/charts.js` (`spark`, `trend`, `ring`, `rail`, `rankBars`, `rankBarsAsc`); others sit next to their page or component (`stackArea`, `containment`, `builtUsed`, `fumeCloud`, `mapBlock`). Hover text goes in a `data-tip` attribute, which `render()` wires up after each redraw.
+For live interaction (hover that follows a line, brushing, transitions), build the chart into the page after `render()` runs instead of returning a string, and re-bind it on each redraw.
+The India map still uses pre-drawn state paths (`js/data/map-shapes.js`); D3 only colours them. A GeoJSON/TopoJSON boundary file would allow `d3.geoPath`.
 
 ## Checking changes
 - Syntax: `for f in js/*.js js/*/*.js; do node --check $f; done`.

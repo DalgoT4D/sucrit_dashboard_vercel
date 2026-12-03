@@ -46,7 +46,11 @@ function emissionsCloud(){
 /* emissions "fume": one cloud per year, shrinking as intensity falls; bar below marks every year in the sheet */
 function fumeCloud(sc,kind){
   const tgt=kind==="tgt", base=kind==="base";
-  return `<svg viewBox="0 0 96 68" style="width:${(sc*100).toFixed(1)}%;overflow:visible"><path d="${CLOUDP}" fill="${tgt?"none":base?"#aab2c2":"var(--sec-ghg)"}" fill-opacity="${base?.55:kind==="on"?.95:.62}" stroke="${tgt?"var(--sec-ghg)":"none"}" stroke-width="1.4" ${tgt?'stroke-dasharray="4 3"':""}/></svg>`;
+  const svg=D3U.svg(96,68,null,`width:${(sc*100).toFixed(1)}%;overflow:visible`);
+  const p=svg.append("path").attr("d",CLOUDP).attr("fill",tgt?"none":base?"#aab2c2":"var(--sec-ghg)")
+    .attr("fill-opacity",base?.55:kind==="on"?.95:.62).attr("stroke",tgt?"var(--sec-ghg)":"none").attr("stroke-width",1.4);
+  if(tgt)p.attr("stroke-dasharray","4 3");
+  return D3U.out(svg);
 }
 function emissionsFume(){
   const ys=[...new Set(SHEET.rows.filter(x=>x.Indicator==="1"&&x.Region==="National"&&x.Metric.startsWith(GHGM)&&ghgCut(x.Year)!=null).map(x=>+x.Year))].sort((a,b)=>a-b);

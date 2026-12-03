@@ -1,0 +1,89 @@
+/* Story mock-up (story.html): scroll story with a pinned stage. Colours come from tokens.css; the page tint follows html[data-sec]. */
+.st-top{position:fixed;inset:0 0 auto 0;height:56px;z-index:50;display:flex;align-items:center;gap:18px;padding:0 32px;
+  background:color-mix(in srgb,var(--page) 88%,#fff);backdrop-filter:blur(8px);border-bottom:1px solid var(--line);transition:background-color .35s}
+.st-top img{height:26px;display:block}
+.st-top .tag{font-size:12px;font-weight:600;letter-spacing:.04em;text-transform:uppercase;color:var(--ink-3);border:1px solid var(--line-2);border-radius:10px;padding:3px 9px}
+.st-top .sp{flex:1}
+.st-top a{font-size:14px;font-weight:500;color:var(--ink);text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.st-top .cnt{font-size:12px;color:var(--ink-3);min-width:34px;text-align:right}
+.st-prog{position:fixed;top:56px;left:0;height:2px;width:0;background:var(--accent);z-index:51;transition:width .25s}
+
+.story{display:grid;grid-template-columns:minmax(300px,5fr) 7fr;gap:56px;max-width:1260px;margin:0 auto;padding:56px 32px 0}
+.steps{padding-bottom:30vh}
+.step{min-height:92vh;display:flex;flex-direction:column;justify-content:center;opacity:.45;transition:opacity .35s}
+.step.on{opacity:1}
+.step .kick{font-size:12px;font-weight:600;letter-spacing:.06em;text-transform:uppercase;color:var(--ink-3);margin-bottom:14px}
+.step h2{font-size:clamp(26px,3vw,38px);line-height:1.15;font-weight:500;letter-spacing:-.015em;color:var(--ink);margin-bottom:16px}
+.step p{font-size:17px;line-height:1.6;color:var(--ink-2);margin:0 0 14px;max-width:44ch}
+.step p b{color:var(--ink);font-weight:600}
+.step .go{display:inline-flex;align-items:center;gap:8px;align-self:flex-start;margin-top:8px;font-size:14px;font-weight:500;color:var(--ink);
+  text-decoration:none;border-bottom:1px solid var(--ink);padding-bottom:2px}
+.step .go:hover{color:var(--accent)}
+.step .src{font-size:12px;color:var(--ink-3);margin-top:18px;display:flex;align-items:center;gap:8px}
+
+.stage{position:sticky;top:76px;height:calc(100vh - 100px);display:flex;align-items:center}
+.stage-in{width:100%;transition:opacity .22s,transform .22s}
+.stage-in.out{opacity:0;transform:translateY(8px)}
+.stage .card{padding:30px 32px}
+
+/* stage 1: the headline number */
+.s-big{font-size:clamp(96px,11vw,156px);line-height:.95;font-weight:500;letter-spacing:-.045em;color:var(--sec-ghg)}
+.s-big small{font-size:.42em;font-weight:500;letter-spacing:0;margin-left:4px}
+.s-biglab{font-size:15px;color:var(--ink-2);margin-top:12px;max-width:34ch}
+.s-gap{display:flex;gap:28px;margin-top:6px}
+.s-gap .k{font-size:12px;color:var(--ink-3)} .s-gap .v{font-size:30px;font-weight:500;letter-spacing:-.02em;color:var(--ink)}
+
+/* stage: pair of numbers */
+.s-pair{display:grid;grid-template-columns:1fr 1fr;gap:1px;background:var(--line);border-radius:10px;overflow:hidden;margin-top:22px}
+.s-pair>div{background:var(--panel);padding:20px 22px}
+.s-pair .k{font-size:12px;color:var(--ink-3);margin-bottom:6px}
+.s-pair .v{font-size:34px;font-weight:500;letter-spacing:-.02em;color:var(--ink)} .s-pair .v small{font-size:14px;color:var(--ink-3);font-weight:400;margin-left:3px}
+
+/* stage: map + ranking + year control */
+.mapst{display:grid;grid-template-columns:minmax(0,1.3fr) minmax(0,1fr);gap:22px;align-items:center}
+.mapst svg{width:100%;height:auto;display:block;overflow:visible}
+.mapst .ms{transition:none}
+.mapst .st-name{font:600 11px -apple-system,sans-serif;fill:var(--ink);paint-order:stroke;stroke:#fff;stroke-width:3px;stroke-linejoin:round;pointer-events:none}
+.mapst .rk-n{font:500 13px -apple-system,sans-serif;fill:var(--ink)}
+.mapst .rk-v{font:500 13px -apple-system,sans-serif;fill:var(--ink)}
+.mapst .rk-t{fill:var(--track)}
+.yctl{display:flex;align-items:center;gap:16px;margin-top:22px;padding-top:18px;border-top:1px solid var(--line)}
+.yctl button{display:inline-flex;align-items:center;gap:8px;min-width:92px;justify-content:center;padding:8px 14px;border:1.5px solid var(--line-2);border-radius:10px;
+  background:var(--panel);font-size:14px;font-weight:600;color:var(--ink);cursor:pointer}
+.yctl button:hover{border-color:var(--ink)}
+.yslide{flex:1;position:relative}
+.yslide input{width:100%;accent-color:var(--accent);margin:0}
+.yticks{display:flex;justify-content:space-between;font-size:12px;color:var(--ink-3);margin-top:4px;padding:0 6px}
+.yticks span.on{color:var(--ink);font-weight:600}
+.ynote{font-size:12px;color:var(--ink-3);margin-top:10px}
+
+/* stage: beyond power cards */
+.minis{display:grid;grid-template-columns:1fr 1fr;gap:14px}
+.mini{display:block;text-decoration:none;color:inherit;background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:20px 22px;transition:border-color .15s}
+.mini:hover{border-color:var(--ink-3)}
+.mini .mn{font-size:14px;font-weight:600;color:var(--ink);display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.mini .mv{font-size:34px;font-weight:500;letter-spacing:-.02em;margin:8px 0 2px}
+.mini .mv small{font-size:14px;color:var(--ink-3);font-weight:400;margin-left:3px}
+.mini .mf{font-size:12px;color:var(--ink-3);margin-top:6px}
+.mini .chart{height:30px}
+.ind-grid{display:grid;grid-template-columns:1fr 1fr;gap:10px 28px}
+.ind-grid a{font-size:15px;color:var(--ink);text-decoration:none;padding:10px 0;border-bottom:1px solid var(--line-2);display:flex;justify-content:space-between;gap:10px}
+.ind-grid a:hover{color:var(--accent)} .ind-grid a small{color:var(--ink-3);font-size:12px}
+.ind-grp{grid-column:1/-1;font-size:12px;font-weight:600;letter-spacing:.05em;text-transform:uppercase;color:var(--ink-3);margin-top:12px}
+
+@media (max-width:900px){
+  .story{grid-template-columns:minmax(0,1fr);gap:0;padding:56px 16px 0}
+  .stage{position:sticky;top:58px;height:auto;z-index:5;padding:10px 0;background:var(--page);order:-1}
+  .step{min-height:80vh}
+  .st-top{padding:0 16px}
+  .s-big{font-size:84px}
+  .mapst{grid-template-columns:1fr 1fr;gap:10px}
+  .mapst>svg{min-width:0}
+  .stage .card{padding:16px}
+  .st-top .tag{display:none}
+  .s-big{font-size:72px}
+  .yctl{gap:10px}
+  .minis{grid-template-columns:1fr}
+}
+
+.steps,.stage,.stage-in{min-width:0}

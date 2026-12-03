@@ -30,23 +30,21 @@ function p_capacity(){
 
 /* stacked area of source mix over years */
 function stackArea(g){
-  const W=860,H=220,L=36,R=16,T=14,B=26; const iw=W-L-R, ih=H-T-B;
-  const tots=YEARS.map(y=>SRC.reduce((a,[k])=>a+(D[g][k][y]||0),0));
-  const mx=Math.max(...tots)*1.05||1;
-  const X=i=>L+iw*(i/(YEARS.length-1)), Y=v=>T+ih-(v/mx)*ih;
+  const W=860,H=220,L=36,R=16,T=14,B=26, iw=W-L-R, ih=H-T-B;
   const ORD=["solar","hydro","wind","nuc","bio"].map(k=>SRC.find(s=>s[0]===k));
-  let acc=YEARS.map(()=>0), layers="";
-  ORD.forEach(([k,l,v])=>{
-    const top=YEARS.map((y,i)=>acc[i]+(D[g][k][y]||0));
-    const up=top.map((t,i)=>[X(i),Y(t)]), dn=acc.map((a,i)=>[X(i),Y(a)]).reverse();
-    const d="M"+up.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L ")+" L "+dn.map(p=>p[0].toFixed(1)+" "+p[1].toFixed(1)).join(" L ")+" Z";
-    layers+=`<path d="${d}" fill="var(${v})" fill-opacity=".85" stroke="var(--panel)" stroke-width="1" data-tip="<b>${l}</b><br>${fmt(D[g][k][2026],1)} GW in 2026"/>`;
-    acc=top;
-  });
-  let grid="",axl="";
-  for(let r=0;r<=2;r++){const y=T+ih*(r/2);grid+=`<line x1="${L}" y1="${y}" x2="${W-R}" y2="${y}"/>`;axl+=`<text class="axl" x="${L-6}" y="${y+3}" text-anchor="end">${fmt(mx*(1-r/2),0)}</text>`;}
-  const xl=YEARS.map((y,i)=>`<text class="axl" x="${X(i)}" y="${H-8}" text-anchor="middle">${y===2026?"2026":y}</text>`).join("");
+  const rows=YEARS.map(yr=>Object.fromEntries([["yr",yr],...ORD.map(([k])=>[k,D[g][k][yr]||0])]));
+  const layers=d3.stack().keys(ORD.map(o=>o[0]))(rows);
+  const mx=d3.max(rows,r=>d3.sum(ORD,([k])=>r[k]))*1.05||1;
+  const x=d3.scaleLinear([0,YEARS.length-1],[L,L+iw]), y=d3.scaleLinear([0,mx],[T+ih,T]);
+  const area=d3.area().x((d,i)=>x(i)).y0(d=>y(d[0])).y1(d=>y(d[1]));
+  const svg=D3U.svg(W,H,"chart","width:100%");
+  const grid=svg.append("g").attr("class","grid");
+  d3.range(3).forEach(r=>{const yy=T+ih*(r/2); grid.append("line").attr("x1",L).attr("x2",W-R).attr("y1",yy).attr("y2",yy);});
+  svg.selectAll("path.layer").data(layers).join("path").attr("class","layer").attr("d",area)
+    .attr("fill",l=>`var(${ORD.find(o=>o[0]===l.key)[2]})`).attr("fill-opacity",.85).attr("stroke","var(--panel)").attr("stroke-width",1)
+    .attr("data-tip",l=>{const o=ORD.find(o=>o[0]===l.key);return `<b>${o[1]}</b><br>${fmt(D[g][l.key][2026],1)} GW in 2026`;});
+  d3.range(3).forEach(r=>svg.append("text").attr("class","axl").attr("x",L-6).attr("y",T+ih*(r/2)+3).attr("text-anchor","end").text(fmt(mx*(1-r/2),0)));
+  YEARS.forEach((yr,i)=>svg.append("text").attr("class","axl").attr("x",x(i)).attr("y",H-8).attr("text-anchor","middle").text(yr));
   const leg=ORD.map(([k,l,v])=>`<span style="display:inline-flex;align-items:center;gap:6px;font-size:11.5px;color:var(--ink-2)"><i style="width:10px;height:10px;border-radius:2px;background:var(${v})"></i>${l}</span>`).join("");
-  return `<svg class="chart" viewBox="0 0 ${W} ${H}" style="width:100%"><g class="grid">${grid}</g>${layers}${axl}${xl}</svg>
-    <div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">${leg}</div>`;
+  return D3U.out(svg)+`<div style="display:flex;gap:16px;flex-wrap:wrap;margin-top:8px">${leg}</div>`;
 }
